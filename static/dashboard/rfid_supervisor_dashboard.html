@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RFID Operations Center — PT Sanoh Indonesia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+  --bg:      #f5f6f8;
+  --bg1:     #ffffff;
+  --bg2:     #f0f2f5;
+  --bg3:     #e8eaf0;
+
+  --border:  #e2e4ea;
+  --border2: #d0d4de;
+
+  --text:    #111827;
+  --sub:     #374151;
+  --muted:   #6b7280;
+  --dim:     #9ca3af;
+
+  /* location colours — rich, accessible on white */
+  --inbound:   #0070f3;
+  --waiting:   #d97706;
+  --internal:  #059669;
+  --wait-out:  #dc4c00;
+  --outbound:  #be123c;
+
+  --blue:    #0070f3;
+  --teal:    #0d9488;
+  --green:   #059669;
+  --amber:   #d97706;
+  --red:     #be123c;
+  --purple:  #7c3aed;
+  --orange:  #dc4c00;
+
+  --font-heading: 'Sora', sans-serif;
+  --font-body:    'DM Sans', sans-serif;
+  --font-mono:    'DM Mono', monospace;
+
+  --radius:  8px;
+  --radius-sm: 5px;
+
+  --shadow-xs: 0 1px 2px rgba(17,24,39,0.06);
+  --shadow-sm: 0 2px 8px rgba(17,24,39,0.07);
+  --shadow-md: 0 4px 16px rgba(17,24,39,0.09);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── HEADER ── */
+.header {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  background: var(--bg1);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-xs);
+}
+
+.header-left { display: flex; align-items: center; gap: 0.85rem; }
+
+.logo-mark {
+  width: 36px; height: 36px;
+  background: var(--blue);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0,112,243,0.28);
+}
+.logo-mark i { color: #fff; font-size: 15px; }
+
+.header-title {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.header-sub {
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+.header-right { display: flex; align-items: center; gap: 0.85rem; }
+
+.live-pill {
+  display: flex; align-items: center; gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  color: var(--green);
+  background: rgba(5,150,105,0.08);
+  border: 1px solid rgba(5,150,105,0.22);
+  border-radius: 100px;
+  padding: 4px 10px;
+  letter-spacing: 0.04em;
+}
+.live-dot {
+  width: 6px; height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+
+.conn-pill {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 100px;
+  border: 1px solid;
+  letter-spacing: 0.04em;
+}
+.conn-pill.ok      { color: var(--green); border-color: rgba(5,150,105,0.3);  background: rgba(5,150,105,0.07); }
+.conn-pill.error   { color: var(--red);   border-color: rgba(190,18,60,0.3);  background: rgba(190,18,60,0.07); }
+.conn-pill.loading { color: var(--amber); border-color: rgba(217,119,6,0.3);  background: rgba(217,119,6,0.07); }
+
+.last-upd {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--dim);
+}
+
+.btn-refresh {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--bg1);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--sub);
+  padding: 6px 13px;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s;
+  box-shadow: var(--shadow-xs);
+}
+.btn-refresh:hover { border-color: var(--blue); color: var(--blue); background: rgba(0,112,243,0.04); }
+.btn-refresh.spinning i { animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.ar-wrap { display: flex; align-items: center; gap: 5px; }
+.progress-ring { width: 18px; height: 18px; transform: rotate(-90deg); }
+.progress-ring circle { fill: none; stroke: var(--blue); stroke-width: 2.5; stroke-dasharray: 56; stroke-dashoffset: 56; transition: stroke-dashoffset 1s linear; stroke-linecap: round; }
+#countdownText { font-family: var(--font-mono); font-size: 0.64rem; color: var(--dim); }
+
+/* ── CONFIG BAR ── */
+.config-bar {
+  background: var(--bg1);
+  border-bottom: 1px solid var(--border);
+  padding: 0.6rem 2rem;
+  display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+}
+.cfg-lbl {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.config-bar input, .config-bar select {
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  outline: none;
+  border-radius: var(--radius-sm);
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+.config-bar input:focus, .config-bar select:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(0,112,243,0.1);
+}
+.btn-connect {
+  background: var(--blue);
+  border: none;
+  color: #fff;
+  padding: 6px 16px;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; gap: 6px;
+  transition: background 0.18s, box-shadow 0.18s;
+  box-shadow: 0 2px 8px rgba(0,112,243,0.28);
+}
+.btn-connect:hover { background: #0062d6; box-shadow: 0 4px 14px rgba(0,112,243,0.35); }
+
+/* ── MAIN ── */
+.main { padding: 1.75rem 2rem; max-width: 1720px; margin: 0 auto; }
+
+/* ── KPI GRID ── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+.kpi-card {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.1rem 1rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+  transition: box-shadow 0.18s, border-color 0.18s;
+}
+.kpi-card:hover { box-shadow: var(--shadow-sm); border-color: var(--border2); }
+
+/* coloured left bar */
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+.kpi-card.c-blue::before   { background: var(--blue); }
+.kpi-card.c-teal::before   { background: var(--teal); }
+.kpi-card.c-green::before  { background: var(--green); }
+.kpi-card.c-amber::before  { background: var(--amber); }
+.kpi-card.c-orange::before { background: var(--orange); }
+.kpi-card.c-red::before    { background: var(--red); }
+.kpi-card.c-purple::before { background: var(--purple); }
+
+.kpi-icon-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+.kpi-icon-box {
+  width: 30px; height: 30px;
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+.kpi-card.c-blue   .kpi-icon-box { background: rgba(0,112,243,0.1);  color: var(--blue); }
+.kpi-card.c-teal   .kpi-icon-box { background: rgba(13,148,136,0.1); color: var(--teal); }
+.kpi-card.c-green  .kpi-icon-box { background: rgba(5,150,105,0.1);  color: var(--green); }
+.kpi-card.c-amber  .kpi-icon-box { background: rgba(217,119,6,0.1);  color: var(--amber); }
+.kpi-card.c-orange .kpi-icon-box { background: rgba(220,76,0,0.1);   color: var(--orange); }
+.kpi-card.c-red    .kpi-icon-box { background: rgba(190,18,60,0.1);  color: var(--red); }
+.kpi-card.c-purple .kpi-icon-box { background: rgba(124,58,237,0.1); color: var(--purple); }
+
+.kpi-value {
+  font-family: var(--font-heading);
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.2rem;
+  transition: all 0.3s;
+}
+.kpi-card.c-blue   .kpi-value { color: var(--blue); }
+.kpi-card.c-teal   .kpi-value { color: var(--teal); }
+.kpi-card.c-green  .kpi-value { color: var(--green); }
+.kpi-card.c-amber  .kpi-value { color: var(--amber); }
+.kpi-card.c-orange .kpi-value { color: var(--orange); }
+.kpi-card.c-red    .kpi-value { color: var(--red); }
+.kpi-card.c-purple .kpi-value { color: var(--purple); }
+
+.kpi-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.kpi-sub {
+  font-size: 0.67rem;
+  color: var(--dim);
+  margin-top: 1px;
+  font-weight: 400;
+}
+
+.kpi-skeleton {
+  background: linear-gradient(90deg, var(--bg2) 25%, var(--bg3) 50%, var(--bg2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  height: 2.2rem; width: 65%; border-radius: 4px;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* ── MID GRID ── */
+.mid-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 0.85rem;
+  margin-bottom: 0.85rem;
+}
+
+/* ── PANEL ── */
+.panel {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+}
+
+.panel-header {
+  padding: 0.8rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg1);
+}
+.panel-title {
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--sub);
+  display: flex; align-items: center; gap: 8px;
+  letter-spacing: -0.01em;
+}
+.panel-title i { font-size: 0.8rem; }
+.panel-badge {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 100px;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  color: var(--muted);
+}
+
+/* ── FLOW ── */
+.flow-body { padding: 1.25rem; }
+.flow-rows { display: flex; flex-direction: column; gap: 0.8rem; }
+.flow-row  { display: flex; align-items: center; gap: 1rem; }
+
+.flow-lbl {
+  width: 100px; flex-shrink: 0;
+  font-size: 0.73rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: flex; align-items: center; gap: 5px;
+}
+.flow-lbl i { font-size: 0.5rem; flex-shrink: 0; }
+
+.lbl-inbound  { color: var(--inbound); }
+.lbl-waiting  { color: var(--waiting); }
+.lbl-internal { color: var(--internal); }
+.lbl-wait-out { color: var(--wait-out); }
+.lbl-outbound { color: var(--outbound); }
+
+.flow-bar-wrap {
+  flex: 1; height: 26px;
+  background: var(--bg2);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.flow-bar-fill {
+  height: 100%; min-width: 0;
+  transition: width 0.85s cubic-bezier(0.4,0,0.2,1);
+  display: flex; align-items: center; padding-left: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: rgba(255,255,255,0.92);
+  border-radius: 4px;
+}
+.flow-bar-fill.inbound  { background: var(--inbound); }
+.flow-bar-fill.waiting  { background: var(--waiting); }
+.flow-bar-fill.internal { background: var(--internal); }
+.flow-bar-fill.wait-out { background: var(--wait-out); }
+.flow-bar-fill.outbound { background: var(--outbound); }
+
+.flow-num {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  font-weight: 800;
+  width: 48px;
+  text-align: right;
+  flex-shrink: 0;
+  letter-spacing: -0.02em;
+}
+
+.flow-donut-row {
+  display: flex; justify-content: center; align-items: center; gap: 2.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+.donut-legend { display: flex; flex-direction: column; gap: 8px; }
+.donut-legend-item {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.76rem; font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.donut-legend-item span { width: 10px; height: 10px; flex-shrink:0; border-radius: 2px; }
+
+/* ── GATE LIST ── */
+.gate-list { padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.gate-item {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.8rem 1rem;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+.gate-item:hover { border-color: var(--border2); box-shadow: var(--shadow-xs); }
+.gate-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--sub);
+  display: flex; align-items: center; gap: 7px;
+  margin-bottom: 2px;
+}
+.gate-name i { font-size: 0.72rem; }
+.gate-ip {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--dim);
+}
+.gate-status { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; }
+.gate-status.active  { color: var(--green); }
+.gate-status.inactive{ color: var(--dim); }
+.gate-dot { width: 7px; height: 7px; border-radius: 50%; }
+.gate-status.active  .gate-dot { background: var(--green); animation: pulse 2s ease-in-out infinite; }
+.gate-status.inactive .gate-dot { background: var(--dim); }
+
+/* ── TABLES ── */
+.full-panel {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+  margin-bottom: 0.85rem;
+}
+.search-row {
+  padding: 0.7rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; gap: 0.65rem; align-items: center; flex-wrap: wrap;
+  background: var(--bg);
+}
+.search-wrap { position: relative; display: flex; align-items: center; }
+.search-wrap i { position: absolute; left: 10px; color: var(--dim); font-size: 0.72rem; pointer-events: none; }
+.search-input {
+  background: var(--bg1);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  padding: 6px 12px 6px 32px;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  outline: none;
+  border-radius: var(--radius-sm);
+  width: 220px;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+.search-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,112,243,0.1); }
+.filter-select {
+  background: var(--bg1);
+  border: 1px solid var(--border2);
+  color: var(--sub);
+  padding: 6px 10px;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  outline: none;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: border-color 0.18s;
+}
+.filter-select:focus { border-color: var(--blue); }
+
+.table-wrap {
+  overflow-x: auto;
+  max-height: 380px; overflow-y: auto;
+}
+.table-wrap::-webkit-scrollbar { width: 5px; height: 5px; }
+.table-wrap::-webkit-scrollbar-track { background: var(--bg2); }
+.table-wrap::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+table { width: 100%; border-collapse: collapse; }
+thead { position: sticky; top: 0; z-index: 10; }
+th {
+  background: var(--bg2);
+  padding: 0.55rem 1rem;
+  text-align: left;
+  font-size: 0.67rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border2);
+  white-space: nowrap;
+}
+td {
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  white-space: nowrap;
+  font-size: 0.84rem;
+  color: var(--sub);
+}
+tr:last-child td { border-bottom: none; }
+tbody tr { transition: background 0.12s; }
+tbody tr:hover { background: var(--bg2); }
+
+.tag-chip {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 3px 8px;
+  background: rgba(0,112,243,0.06);
+  border: 1px solid rgba(0,112,243,0.2);
+  color: var(--blue);
+  border-radius: var(--radius-sm);
+}
+
+.loc-badge {
+  display: inline-flex; align-items: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 100px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border: 1px solid;
+}
+.loc-badge.inbound     { background: rgba(0,112,243,0.08);  color: var(--inbound);  border-color: rgba(0,112,243,0.25); }
+.loc-badge.waiting     { background: rgba(217,119,6,0.08);  color: var(--waiting);  border-color: rgba(217,119,6,0.25); }
+.loc-badge.internal    { background: rgba(5,150,105,0.08);  color: var(--internal); border-color: rgba(5,150,105,0.25); }
+.loc-badge.waiting_out { background: rgba(220,76,0,0.08);   color: var(--wait-out); border-color: rgba(220,76,0,0.25); }
+.loc-badge.outbound    { background: rgba(190,18,60,0.08);  color: var(--outbound); border-color: rgba(190,18,60,0.25); }
+
+.status-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 100px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border: 1px solid;
+}
+.status-chip.inuse  { background: rgba(0,112,243,0.08);  color: var(--blue);    border-color: rgba(0,112,243,0.25); }
+.status-chip.reuse  { background: rgba(217,119,6,0.08);  color: var(--amber);   border-color: rgba(217,119,6,0.25); }
+.status-chip.kosong { background: rgba(156,163,175,0.12);color: var(--muted);   border-color: rgba(156,163,175,0.3); }
+.status-chip.done   { background: rgba(5,150,105,0.08);  color: var(--green);   border-color: rgba(5,150,105,0.25); }
+.status-chip.not    { background: rgba(156,163,175,0.12);color: var(--muted);   border-color: rgba(156,163,175,0.3); }
+
+.arrow-cell { color: var(--dim); font-size: 0.7rem; }
+
+.empty-state { padding: 3rem; text-align: center; color: var(--dim); }
+.empty-state i { font-size: 2rem; margin-bottom: 0.8rem; display: block; opacity: 0.4; }
+.empty-state p { font-size: 0.8rem; font-weight: 500; color: var(--dim); }
+
+.bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 1.5rem; right: 1.5rem;
+  background: var(--bg1);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 0.8rem 1.1rem;
+  font-size: 0.83rem;
+  font-weight: 500;
+  z-index: 9998;
+  display: none; align-items: center; gap: 9px;
+  max-width: 320px;
+  box-shadow: var(--shadow-md);
+  animation: slideUp 0.25s ease;
+}
+@keyframes slideUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.toast.show { display: flex; }
+.toast.success { border-left: 3px solid var(--green); }
+.toast.error   { border-left: 3px solid var(--red); }
+.toast.success i { color: var(--green); font-size: 0.95rem; }
+.toast.error   i { color: var(--red);   font-size: 0.95rem; }
+
+/* ── FOOTER ── */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 0.65rem 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--dim);
+  background: var(--bg1);
+}
+.footer span { font-family: var(--font-mono); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1280px) {
+  .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+  .mid-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .bottom-grid { grid-template-columns: 1fr; }
+  .main { padding: 1rem; }
+  .header, .config-bar { padding-left: 1rem; padding-right: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo-mark"><i class="fa-solid fa-wifi"></i></div>
+    <div>
+      <div class="header-title">RFID Operations Center</div>
+      <div class="header-sub">PT Sanoh Indonesia · Supervisor Dashboard</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="ar-wrap">
+      <svg class="progress-ring"><circle cx="9" cy="9" r="7" id="ringCircle"/></svg>
+      <span id="countdownText">30s</span>
+    </div>
+    <div class="live-pill"><div class="live-dot"></div>Live</div>
+    <div class="conn-pill loading" id="connStatus">Offline</div>
+    <span class="last-upd" id="lastUpdate">——:——:——</span>
+    <button class="btn-refresh" id="btnRefresh" onclick="refreshAll()">
+      <i class="fa-solid fa-arrows-rotate"></i>Refresh
+    </button>
+  </div>
+</header>
+
+<!-- CONFIG BAR -->
+<div class="config-bar">
+  <span class="cfg-lbl">Odoo</span>
+  <input type="text"     id="cfgHost" value="http://localhost:8878" placeholder="http://host:port" style="width:195px">
+  <input type="text"     id="cfgDb"   value="rfid_sanoh" placeholder="database" style="width:115px">
+  <input type="text"     id="cfgUser" value="admin" placeholder="username" style="width:90px">
+  <input type="password" id="cfgPass" value="admin" placeholder="password" style="width:90px">
+  <button class="btn-connect" onclick="connect()"><i class="fa-solid fa-plug"></i>Connect</button>
+  <span class="cfg-lbl" style="margin-left:0.5rem">Interval</span>
+  <select id="cfgInterval" onchange="resetAutoRefresh()" style="background:var(--bg1);border:1px solid var(--border2);color:var(--sub);padding:5px 8px;font-family:var(--font-body);font-size:0.8rem;border-radius:var(--radius-sm);outline:none;cursor:pointer">
+    <option value="15">15 dtk</option>
+    <option value="30" selected>30 dtk</option>
+    <option value="60">1 mnt</option>
+    <option value="120">2 mnt</option>
+  </select>
+</div>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- KPI STRIP -->
+  <div class="kpi-grid">
+    <div class="kpi-card c-blue">
+      <div class="kpi-icon-row">
+        <div class="kpi-icon-box"><i class="fa-solid fa-tags"></i></div>
+      </div>
+      <div class="kpi-value" id="kpiTotalTags"><div class="kpi-skeleton"></div></div>
+      <div class="kpi-label">Total Tags</div>
+      <div class="kpi-sub">Semua RFID</div>
+    </div>
+    <div class="kpi-card c-teal">
+      <div class="kpi-icon-row">
+        <div class="kpi-icon-box"><i class="fa-solid fa-arrow-right-to-bracket"></i></div>
+      </div>
+      <div class="kpi-value" id="kpiInbound"><div class="kpi-skeleton"></div></div>
+      <div class="kpi-label">Inbound</div>
+      <div class="kpi-sub">Masuk area</div>
+    </div>
+    <div class="kpi-card c-amber">
+      <div class="kpi-icon-row">
+        <div class="kpi-icon-box"><i class="fa-solid fa-hourglass-half"></i></div>
+      </div>
+      <div class="kpi-value" id="kpiWaiting"><div class="kpi-skeleton"></div></div>
+      <div class="kpi-label">Waiting In</div>
+      <div class="kpi-sub">Pending verifikasi</div>
+    </div>
+    <div class="kpi-card c-green">
+      <div class="kpi-icon-row">
+        <div class="kpi-icon-box"><i class="fa-solid fa-warehouse"></i></div>
+      </div>
+      <div class="kpi-value" id="kpiInternal"><div class="kpi-skeleton"></div></div>
+      <div class="kpi-label">Internal</div>
+      <div class="kpi-sub">Dalam gudang</div>
+    </div>
+    <div class="kpi-card c-orange">
+      <div class="kpi-icon-row">
+        <div class="kpi-icon-box"><i class="fa-solid fa-hourglass-end"></i></div>
+      </div>
+      <div class="kpi-value" id="kpiWaitingOut"><div class="kpi-skeleton"></div></div>
+      <div class="kpi-label">Waiting Out</div>
+      <div class="kpi-sub">Pending keluar</div>
+    </div>
+    <div class="kpi-card c-red">
+      <div class="kpi-icon-row">
+        <div class="kpi-icon-box"><i class="fa-solid fa-arrow-right-from-bracket"></i></div>
+      </div>
+      <div class="kpi-value" id="kpiOutbound"><div class="kpi-skeleton"></div></div>
+      <div class="kpi-label">Outbound</div>
+      <div class="kpi-sub">Ke produksi</div>
+    </div>
+    <div class="kpi-card c-purple">
+      <div class="kpi-icon-row">
+        <div class="kpi-icon-box"><i class="fa-solid fa-box"></i></div>
+      </div>
+      <div class="kpi-value" id="kpiRawMat"><div class="kpi-skeleton"></div></div>
+      <div class="kpi-label">Raw Material</div>
+      <div class="kpi-sub">Master parts</div>
+    </div>
+    <div class="kpi-card c-teal">
+      <div class="kpi-icon-row">
+        <div class="kpi-icon-box"><i class="fa-solid fa-clock-rotate-left"></i></div>
+      </div>
+      <div class="kpi-value" id="kpiScansToday"><div class="kpi-skeleton"></div></div>
+      <div class="kpi-label">Scans Hari Ini</div>
+      <div class="kpi-sub">Gate events</div>
+    </div>
+  </div>
+
+  <!-- MID GRID -->
+  <div class="mid-grid">
+
+    <!-- MATERIAL FLOW -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <i class="fa-solid fa-route" style="color:var(--blue)"></i>
+          Material Flow
+        </div>
+        <span class="panel-badge" id="flowTotal">— tags</span>
+      </div>
+      <div class="flow-body">
+        <div class="flow-rows">
+          <div class="flow-row">
+            <div class="flow-lbl lbl-inbound"><i class="fa-solid fa-circle"></i>Inbound</div>
+            <div class="flow-bar-wrap"><div class="flow-bar-fill inbound" id="barInbound" style="width:0%"></div></div>
+            <div class="flow-num lbl-inbound" id="countInbound">0</div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-lbl lbl-waiting"><i class="fa-solid fa-circle"></i>Wait In</div>
+            <div class="flow-bar-wrap"><div class="flow-bar-fill waiting" id="barWaiting" style="width:0%"></div></div>
+            <div class="flow-num lbl-waiting" id="countWaiting">0</div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-lbl lbl-internal"><i class="fa-solid fa-circle"></i>Internal</div>
+            <div class="flow-bar-wrap"><div class="flow-bar-fill internal" id="barInternal" style="width:0%"></div></div>
+            <div class="flow-num lbl-internal" id="countInternal">0</div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-lbl lbl-wait-out"><i class="fa-solid fa-circle"></i>Wait Out</div>
+            <div class="flow-bar-wrap"><div class="flow-bar-fill wait-out" id="barWaitOut" style="width:0%"></div></div>
+            <div class="flow-num lbl-wait-out" id="countWaitOut">0</div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-lbl lbl-outbound"><i class="fa-solid fa-circle"></i>Outbound</div>
+            <div class="flow-bar-wrap"><div class="flow-bar-fill outbound" id="barOutbound" style="width:0%"></div></div>
+            <div class="flow-num lbl-outbound" id="countOutbound">0</div>
+          </div>
+        </div>
+        <div class="flow-donut-row">
+          <svg viewBox="0 0 130 130" width="130" height="130">
+            <circle cx="65" cy="65" r="50" fill="none" stroke="var(--bg2)" stroke-width="18"/>
+            <circle cx="65" cy="65" r="50" fill="none" stroke="var(--inbound)"  stroke-width="18" stroke-dasharray="0 314" id="donutIn"      transform="rotate(-90 65 65)" stroke-linecap="butt"/>
+            <circle cx="65" cy="65" r="50" fill="none" stroke="var(--waiting)"  stroke-width="18" stroke-dasharray="0 314" id="donutWait"    transform="rotate(-90 65 65)" stroke-linecap="butt"/>
+            <circle cx="65" cy="65" r="50" fill="none" stroke="var(--internal)" stroke-width="18" stroke-dasharray="0 314" id="donutInt"     transform="rotate(-90 65 65)" stroke-linecap="butt"/>
+            <circle cx="65" cy="65" r="50" fill="none" stroke="var(--wait-out)" stroke-width="18" stroke-dasharray="0 314" id="donutWaitOut" transform="rotate(-90 65 65)" stroke-linecap="butt"/>
+            <circle cx="65" cy="65" r="50" fill="none" stroke="var(--outbound)" stroke-width="18" stroke-dasharray="0 314" id="donutOut"     transform="rotate(-90 65 65)" stroke-linecap="butt"/>
+            <text x="65" y="61" text-anchor="middle" fill="var(--text)"  font-family="'Sora',sans-serif" font-size="20" font-weight="800" id="donutCenter">—</text>
+            <text x="65" y="76" text-anchor="middle" fill="var(--muted)" font-family="'DM Sans',sans-serif" font-size="9">total</text>
+          </svg>
+          <div class="donut-legend">
+            <div class="donut-legend-item"><span style="background:var(--inbound)"></span>Inbound</div>
+            <div class="donut-legend-item"><span style="background:var(--waiting)"></span>Wait In</div>
+            <div class="donut-legend-item"><span style="background:var(--internal)"></span>Internal</div>
+            <div class="donut-legend-item"><span style="background:var(--wait-out)"></span>Wait Out</div>
+            <div class="donut-legend-item"><span style="background:var(--outbound)"></span>Outbound</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GATE DEVICES -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <i class="fa-solid fa-microchip" style="color:var(--purple)"></i>
+          Gate Devices
+        </div>
+        <span class="panel-badge" id="gateBadge">— devices</span>
+      </div>
+      <div class="gate-list" id="gateList">
+        <div class="empty-state"><i class="fa-solid fa-tower-broadcast"></i><p>Connect untuk load devices</p></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SCAN LOG -->
+  <div class="full-panel">
+    <div class="panel-header">
+      <div class="panel-title">
+        <i class="fa-solid fa-list-check" style="color:var(--green)"></i>
+        Gate Scan Log
+      </div>
+      <span class="panel-badge" id="logBadge">— records</span>
+    </div>
+    <div class="search-row">
+      <div class="search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" class="search-input" id="logSearch" placeholder="Cari tag ID atau ERP part…" oninput="filterLogTable()">
+      </div>
+      <select class="filter-select" id="logLocFilter" onchange="filterLogTable()">
+        <option value="">Semua Lokasi</option>
+        <option value="inbound">→ Inbound</option>
+        <option value="waiting">→ Waiting In</option>
+        <option value="internal">→ Internal</option>
+        <option value="waiting_out">→ Waiting Out</option>
+        <option value="outbound">→ Outbound</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Waktu Scan</th><th>Tag ID</th><th>ERP Parts</th>
+            <th>Gate</th><th>Dari</th><th></th><th>Ke</th>
+          </tr>
+        </thead>
+        <tbody id="logTableBody">
+          <tr><td colspan="8"><div class="empty-state"><i class="fa-solid fa-satellite-dish"></i><p>Menunggu data scan log…</p></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- BOTTOM GRID -->
+  <div class="bottom-grid">
+    <!-- RAW MATERIALS -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <i class="fa-solid fa-boxes-stacked" style="color:var(--amber)"></i>
+          Raw Materials
+        </div>
+        <span class="panel-badge" id="rmBadge">— records</span>
+      </div>
+      <div class="search-row">
+        <div class="search-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" class="search-input" id="rmSearch" placeholder="Cari ERP / supplier…" oninput="filterRmTable()" style="width:180px">
+        </div>
+        <select class="filter-select" id="rmLabelFilter" onchange="filterRmTable()">
+          <option value="">Semua Status</option>
+          <option value="done">Labeled</option>
+          <option value="not">Belum Label</option>
+        </select>
+      </div>
+      <div class="table-wrap" style="max-height:300px">
+        <table>
+          <thead><tr><th>ERP Part No</th><th>Supplier</th><th>Labeling</th><th>Status Moving</th></tr></thead>
+          <tbody id="rmTableBody">
+            <tr><td colspan="4"><div class="empty-state"><i class="fa-solid fa-box-open"></i><p>Menunggu data…</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RFID TAGS -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <i class="fa-solid fa-tag" style="color:var(--blue)"></i>
+          RFID Tags
+        </div>
+        <span class="panel-badge" id="tagBadge">— tags</span>
+      </div>
+      <div class="search-row">
+        <div class="search-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" class="search-input" id="tagSearch" placeholder="Cari tag ID / label…" oninput="filterTagTable()" style="width:180px">
+        </div>
+        <select class="filter-select" id="tagStatusFilter" onchange="filterTagTable()">
+          <option value="">Semua Status</option>
+          <option value="inuse">In Use</option>
+          <option value="reuse">Reuse</option>
+          <option value="kosong">Kosong</option>
+        </select>
+      </div>
+      <div class="table-wrap" style="max-height:300px">
+        <table>
+          <thead><tr><th>Tag ID / Label</th><th>Status</th><th>Lokasi</th><th>ERP Parts</th></tr></thead>
+          <tbody id="tagTableBody">
+            <tr><td colspan="4"><div class="empty-state"><i class="fa-solid fa-tag"></i><p>Menunggu data…</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <span>RFID Raw Material Tracking · Odoo 18 · PT Sanoh Indonesia</span>
+  <span id="footerInfo">Belum terhubung · Klik Connect untuk mulai</span>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <i class="fa-solid fa-circle-check" id="toastIcon"></i>
+  <span id="toastMsg">—</span>
+</div>
+
+<script>
+// === STATE ===
+let uid = null;
+let rawLogs = [], rawRm = [], rawTags = [];
+let autoTimer = null, countdownTimer = null, countdownVal = 30;
+
+// === ODOO JSON-RPC ===
+async function rpc(method, params) {
+  const host = document.getElementById('cfgHost').value.trim().replace(/\/$/, '');
+  const res = await fetch(`${host}/web/dataset/call_kw`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({
+      jsonrpc: '2.0', method: 'call', id: 1,
+      params: { model: params.model, method, args: params.args || [], kwargs: params.kwargs || {} }
+    })
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.data?.message || data.error.message);
+  return data.result;
+}
+
+async function auth() {
+  const host = document.getElementById('cfgHost').value.trim().replace(/\/$/, '');
+  const db   = document.getElementById('cfgDb').value.trim();
+  const user = document.getElementById('cfgUser').value.trim();
+  const pass = document.getElementById('cfgPass').value.trim();
+  const res = await fetch(`${host}/web/session/authenticate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ jsonrpc: '2.0', method: 'call', id: 1, params: { db, login: user, password: pass } })
+  });
+  const data = await res.json();
+  if (data.error || !data.result?.uid) throw new Error('Authentication failed');
+  uid = data.result.uid;
+}
+
+// === CONNECT ===
+async function connect() {
+  setConnStatus('loading', 'Connecting…');
+  try {
+    await auth();
+    setConnStatus('ok', 'Connected');
+    showToast('success', 'Berhasil terhubung ke Odoo');
+    await refreshAll();
+    resetAutoRefresh();
+  } catch (e) {
+    setConnStatus('error', 'Error');
+    showToast('error', 'Koneksi gagal: ' + e.message);
+  }
+}
+
+// === REFRESH ALL ===
+async function refreshAll() {
+  if (!uid) return;
+  const btn = document.getElementById('btnRefresh');
+  btn.classList.add('spinning');
+  try {
+    await Promise.all([loadGateLogs(), loadRawMaterials(), loadTags(), loadGates()]);
+    document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('id-ID');
+  } catch (e) {
+    showToast('error', 'Gagal refresh: ' + e.message);
+    setConnStatus('error', 'Error');
+  } finally {
+    btn.classList.remove('spinning');
+  }
+}
+
+// === LOAD GATE LOGS ===
+async function loadGateLogs() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  rawLogs = await rpc('search_read', {
+    model: 'gate.log',
+    kwargs: {
+      domain: [],
+      fields: ['id','scan_time','tag_id','tag_erp_summary','gate_id','location_before','location_after'],
+      limit: 300,
+      order: 'scan_time desc'
+    }
+  });
+  const scansToday = rawLogs.filter(l => l.scan_time && new Date(l.scan_time) >= today).length;
+  setKpi('kpiScansToday', scansToday);
+  document.getElementById('logBadge').textContent = `${rawLogs.length} records`;
+  renderLogTable(rawLogs);
+}
+
+// === LOAD RAW MATERIALS ===
+async function loadRawMaterials() {
+  rawRm = await rpc('search_read', {
+    model: 'raw.material',
+    kwargs: {
+      domain: [],
+      fields: ['id','erp_part_no','sup_part_no','part_name','supplier','status_labeling','status_moving'],
+      limit: 500,
+      order: 'erp_part_no asc'
+    }
+  });
+  setKpi('kpiRawMat', rawRm.length);
+  document.getElementById('rmBadge').textContent = `${rawRm.length} records`;
+  renderRmTable(rawRm);
+}
+
+// === LOAD TAGS ===
+async function loadTags() {
+  rawTags = await rpc('search_read', {
+    model: 'rfid.tag',
+    kwargs: {
+      domain: [],
+      fields: ['id','tag_id','ascii_label','status','location','erp_summary'],
+      limit: 1000,
+    }
+  });
+  const total    = rawTags.length;
+  const inbound  = rawTags.filter(t => t.location === 'inbound').length;
+  const waiting  = rawTags.filter(t => t.location === 'waiting').length;
+  const internal = rawTags.filter(t => t.location === 'internal').length;
+  const waitOut  = rawTags.filter(t => t.location === 'waiting_out').length;
+  const outbound = rawTags.filter(t => t.location === 'outbound').length;
+
+  setKpi('kpiTotalTags',  total);
+  setKpi('kpiInbound',    inbound);
+  setKpi('kpiWaiting',    waiting);
+  setKpi('kpiInternal',   internal);
+  setKpi('kpiWaitingOut', waitOut);
+  setKpi('kpiOutbound',   outbound);
+
+  updateFlowBars(inbound, waiting, internal, waitOut, outbound, total);
+  document.getElementById('tagBadge').textContent = `${total} tags`;
+  renderTagTable(rawTags);
+}
+
+// === LOAD GATES ===
+async function loadGates() {
+  const gates = await rpc('search_read', {
+    model: 'rfid.device',
+    kwargs: {
+      domain: [],
+      fields: ['id','name','ip_address','port','is_active'],
+    }
+  });
+  const active = gates.filter(g => g.is_active).length;
+  setKpi('kpiGates', `${active}/${gates.length}`);
+  document.getElementById('gateBadge').textContent = `${gates.length} devices`;
+  renderGateList(gates);
+}
+
+// === RENDER: LOG ===
+function renderLogTable(logs) {
+  const search    = document.getElementById('logSearch').value.toLowerCase();
+  const locFilter = document.getElementById('logLocFilter').value;
+  const filtered  = logs.filter(l => {
+    const tag    = l.tag_id ? l.tag_id[1] : '';
+    const erp    = l.tag_erp_summary || '';
+    const matchS = !search || tag.toLowerCase().includes(search) || erp.toLowerCase().includes(search);
+    const matchL = !locFilter || l.location_after === locFilter;
+    return matchS && matchL;
+  });
+  const tbody = document.getElementById('logTableBody');
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><i class="fa-solid fa-magnifying-glass"></i><p>Tidak ada data yang cocok</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.slice(0,150).map((l,i) => `
+    <tr>
+      <td style="color:var(--dim);font-family:var(--font-mono);font-size:0.7rem">${i+1}</td>
+      <td style="font-family:var(--font-mono);font-size:0.72rem;color:var(--muted)">${fmtDatetime(l.scan_time)}</td>
+      <td><span class="tag-chip">${l.tag_id ? trunc(l.tag_id[1],18) : '—'}</span></td>
+      <td style="color:var(--sub)">${l.tag_erp_summary || '<span style="color:var(--dim)">—</span>'}</td>
+      <td style="font-family:var(--font-mono);font-size:0.72rem;color:var(--muted)">${l.gate_id ? l.gate_id[1] : '—'}</td>
+      <td>${locBadge(l.location_before)}</td>
+      <td class="arrow-cell"><i class="fa-solid fa-arrow-right"></i></td>
+      <td>${locBadge(l.location_after)}</td>
+    </tr>
+  `).join('');
+}
+
+// === RENDER: RM ===
+function renderRmTable(rms) {
+  const search = document.getElementById('rmSearch').value.toLowerCase();
+  const lf     = document.getElementById('rmLabelFilter').value;
+  const filtered = rms.filter(r => {
+    const matchS = !search || (r.erp_part_no||'').toLowerCase().includes(search) || (r.supplier||'').toLowerCase().includes(search);
+    const matchL = !lf || r.status_labeling === lf;
+    return matchS && matchL;
+  });
+  const tbody = document.getElementById('rmTableBody');
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><i class="fa-solid fa-box-open"></i><p>Tidak ada data</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.slice(0,100).map(r => `
+    <tr>
+      <td><span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--blue)">${r.erp_part_no}</span></td>
+      <td style="color:var(--muted)">${r.supplier || '—'}</td>
+      <td>${r.status_labeling === 'done'
+        ? '<span class="status-chip done"><i class="fa-solid fa-check"></i>Done</span>'
+        : '<span class="status-chip not">Not</span>'}</td>
+      <td>${r.status_moving === 'fast'
+        ? '<span style="color:var(--green);font-size:0.76rem;font-weight:600">Fast Moving</span>'
+        : r.status_moving === 'slow'
+          ? '<span style="color:var(--muted);font-size:0.76rem;font-weight:500">Slow Moving</span>'
+          : '<span style="color:var(--dim)">—</span>'}</td>
+    </tr>
+  `).join('');
+}
+
+// === RENDER: TAGS ===
+function renderTagTable(tags) {
+  const search = document.getElementById('tagSearch').value.toLowerCase();
+  const sf     = document.getElementById('tagStatusFilter').value;
+  const filtered = tags.filter(t => {
+    const label  = (t.ascii_label || t.tag_id || '').toLowerCase();
+    const matchS = !search || label.includes(search);
+    const matchSt= !sf || t.status === sf;
+    return matchS && matchSt;
+  });
+  const tbody = document.getElementById('tagTableBody');
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><i class="fa-solid fa-tag"></i><p>Tidak ada data</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.slice(0,100).map(t => `
+    <tr>
+      <td>
+        <span class="tag-chip">${trunc(t.ascii_label || t.tag_id, 18)}</span>
+        ${t.ascii_label ? `<div style="font-family:var(--font-mono);font-size:0.62rem;color:var(--dim);margin-top:2px">${trunc(t.tag_id,16)}</div>` : ''}
+      </td>
+      <td>${statusChip(t.status)}</td>
+      <td>${t.location ? locBadge(t.location) : '<span style="color:var(--dim)">—</span>'}</td>
+      <td style="color:var(--muted)">${t.erp_summary || '—'}</td>
+    </tr>
+  `).join('');
+}
+
+// === RENDER: GATES ===
+function renderGateList(gates) {
+  const el = document.getElementById('gateList');
+  if (!gates.length) {
+    el.innerHTML = `<div class="empty-state"><i class="fa-regular fa-circle-question"></i><p>Tidak ada gate device</p></div>`;
+    return;
+  }
+  el.innerHTML = gates.map(g => `
+    <div class="gate-item">
+      <div>
+        <div class="gate-name">
+          <i class="fa-solid fa-microchip" style="color:var(--purple)"></i>${g.name}
+        </div>
+        <div class="gate-ip">${g.ip_address}:${g.port}</div>
+      </div>
+      <div class="gate-status ${g.is_active ? 'active' : 'inactive'}">
+        <div class="gate-dot"></div>${g.is_active ? 'Scanning' : 'Inactive'}
+      </div>
+    </div>
+  `).join('');
+}
+
+// === FLOW BARS + DONUT ===
+function updateFlowBars(inb, wait, intl, waitOut, outb, total) {
+  const max = Math.max(inb, wait, intl, waitOut, outb, 1);
+  const pct = v => `${(v/max)*100}%`;
+  [['barInbound',inb],['barWaiting',wait],['barInternal',intl],['barWaitOut',waitOut],['barOutbound',outb]].forEach(([id,v]) => {
+    const el = document.getElementById(id); if (el) el.style.width = pct(v);
+  });
+  [['countInbound',inb],['countWaiting',wait],['countInternal',intl],['countWaitOut',waitOut],['countOutbound',outb]].forEach(([id,v]) => {
+    const el = document.getElementById(id); if (el) el.textContent = v;
+  });
+  document.getElementById('flowTotal').textContent = `${total} tags`;
+
+  const circ = 2 * Math.PI * 50;
+  const t = (inb + wait + intl + waitOut + outb) || 1;
+  const segs = [
+    { id:'donutIn',      v:inb },
+    { id:'donutWait',    v:wait },
+    { id:'donutInt',     v:intl },
+    { id:'donutWaitOut', v:waitOut },
+    { id:'donutOut',     v:outb },
+  ];
+  let cumAngle = -90;
+  segs.forEach(seg => {
+    const el = document.getElementById(seg.id); if (!el) return;
+    const frac = seg.v / t;
+    el.setAttribute('stroke-dasharray', `${frac * circ} ${circ - frac * circ}`);
+    el.setAttribute('transform', `rotate(${cumAngle} 65 65)`);
+    cumAngle += frac * 360;
+  });
+  document.getElementById('donutCenter').textContent = inb + wait + intl + waitOut + outb;
+}
+
+// === HELPERS ===
+function locBadge(loc) {
+  if (!loc) return '<span style="color:var(--dim)">—</span>';
+  const labels = { inbound:'Inbound', waiting:'Wait In', internal:'Internal', waiting_out:'Wait Out', outbound:'Outbound' };
+  return `<span class="loc-badge ${loc}">${labels[loc]||loc}</span>`;
+}
+function statusChip(s) {
+  const m = { inuse:'In Use', reuse:'Reuse', kosong:'Kosong' };
+  return `<span class="status-chip ${s}">${m[s]||s}</span>`;
+}
+function fmtDatetime(dt) {
+  if (!dt) return '—';
+  const d = new Date(dt);
+  return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short'}) + ' ' + d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+function trunc(str, n) { return !str ? '—' : str.length > n ? str.slice(0,n)+'…' : str; }
+function setKpi(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = `<span>${val}</span>`;
+}
+function setConnStatus(type, msg) {
+  const el = document.getElementById('connStatus');
+  el.className = `conn-pill ${type}`;
+  el.textContent = msg;
+}
+function filterLogTable() { renderLogTable(rawLogs); }
+function filterRmTable()  { renderRmTable(rawRm); }
+function filterTagTable() { renderTagTable(rawTags); }
+
+// === TOAST ===
+let toastTimer;
+function showToast(type, msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastIcon').className = type === 'success' ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-exclamation';
+  t.className = `toast show ${type}`;
+  document.getElementById('toastMsg').textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// === AUTO REFRESH ===
+function resetAutoRefresh() {
+  clearInterval(autoTimer); clearInterval(countdownTimer);
+  const interval = parseInt(document.getElementById('cfgInterval').value);
+  countdownVal = interval;
+  updateCountdown();
+  countdownTimer = setInterval(() => {
+    countdownVal--;
+    updateCountdown();
+    if (countdownVal <= 0) { countdownVal = interval; if (uid) refreshAll(); }
+  }, 1000);
+}
+function updateCountdown() {
+  const interval = parseInt(document.getElementById('cfgInterval').value);
+  document.getElementById('countdownText').textContent = countdownVal >= 60 ? Math.ceil(countdownVal/60)+'m' : countdownVal+'s';
+  const circ = 56;
+  document.getElementById('ringCircle').style.strokeDashoffset = circ - ((1 - countdownVal/interval) * circ);
+}
+
+// === FOOTER ===
+setInterval(() => {
+  document.getElementById('footerInfo').textContent = uid
+    ? `Tags: ${rawTags.length} · Raw Mat: ${rawRm.length} · Log: ${rawLogs.length}`
+    : 'Belum terhubung · Klik Connect untuk mulai';
+}, 2000);
+
+resetAutoRefresh();
+</script>
+</body>
+</html>

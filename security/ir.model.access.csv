@@ -1,0 +1,16 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_raw_material_ext,raw.material ext operator,model_raw_material,base.group_user,1,1,1,0
+access_raw_material_int,raw.material int operator,model_raw_material,base.group_system,1,1,1,1
+access_rfid_tag_user,rfid.tag user,model_rfid_tag,base.group_user,1,1,1,0
+access_rfid_tag_admin,rfid.tag admin,model_rfid_tag,base.group_system,1,1,1,1
+access_rfid_tag_line_user,rfid.tag.line user,model_rfid_tag_line,base.group_user,1,1,1,0
+access_rfid_tag_line_admin,rfid.tag.line admin,model_rfid_tag_line,base.group_system,1,1,1,1
+access_rfid_device_admin,rfid.device admin,model_rfid_device,base.group_system,1,1,1,1
+access_rfid_device_user,rfid.device user,model_rfid_device,base.group_user,1,0,0,0
+access_gate_log_user,gate.log user,model_gate_log,base.group_user,1,0,0,0
+access_gate_log_admin,gate.log admin,model_gate_log,base.group_system,1,1,1,1
+access_production_record_user,production.record user,model_production_record,base.group_user,1,1,1,0
+access_production_record_admin,production.record admin,model_production_record,base.group_system,1,1,1,1
+access_master_tag_user,master.tag user,model_master_tag,base.group_user,1,0,0,0
+access_master_tag_admin,master.tag admin,model_master_tag,base.group_system,1,1,1,1
+access_write_tag_wizard_user,write.tag.wizard user,model_write_tag_wizard,base.group_user,1,1,1,1

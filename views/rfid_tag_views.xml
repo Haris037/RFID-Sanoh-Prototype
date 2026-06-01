@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rfid_tag_list" model="ir.ui.view">
+        <field name="name">rfid.tag.list</field>
+        <field name="model">rfid.tag</field>
+        <field name="arch" type="xml">
+            <list string="List Tags"
+                  decoration-warning="location == 'waiting'"
+                  decoration-success="location == 'internal'"
+                  decoration-muted="location == 'outbound'">
+                <field name="tag_id" string="Tag ID (HEX)"/>
+                <field name="ascii_label" string="Label ASCII"/>
+                <field name="status"
+                       decoration-muted="status == 'kosong'"
+                       decoration-info="status == 'reuse'"
+                       decoration-success="status == 'inuse'"/>
+                <field name="location"/>
+                <field name="erp_summary" string="ERP Parts"/>
+                <field name="timestamp_inbound"/>
+                <field name="timestamp_outbound"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_rfid_tag_form" model="ir.ui.view">
+        <field name="name">rfid.tag.form</field>
+        <field name="model">rfid.tag</field>
+        <field name="arch" type="xml">
+            <form string="RFID Tag">
+                <header>
+                    <button name="action_validate_internal"
+                            type="object"
+                            string="✔ Validate Internal"
+                            class="btn-primary"
+                            invisible="location != 'waiting'"/>
+                    <button name="action_validate_outbound"
+                            string="✔ Validate Outbound"
+                            type="object"
+                            class="btn-primary"
+                            invisible="location != 'waiting_out'"/>
+                    <field name="location" widget="statusbar"
+                           statusbar_visible="inbound,waiting,internal,waiting_out,outbound"
+                           readonly="1"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Identitas Tag">
+                            <field name="tag_id" string="Tag ID (HEX)"/>
+                            <field name="ascii_label" string="Label ASCII" readonly="1"/>
+                            <field name="status"/>
+                        </group>
+                        <group string="Waktu">
+                            <field name="timestamp_inbound"/>
+                            <field name="timestamp_outbound"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Material Lines" name="material_lines">
+                            <field name="line_ids">
+                                <list editable="bottom" string="Detail Material">
+                                    <field name="raw_material_id"
+                                           options="{'no_create': False}"
+                                           string="ERP Part No"/>
+                                    <field name="lot_no"/>
+                                    <field name="qty_total"/>
+                                    <field name="delivery_date"/>
+                                    <field name="po_number"/>
+                                    <field name="code_qr"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_rfid_tag_kanban_waiting" model="ir.ui.view">
+        <field name="name">rfid.tag.kanban.waiting</field>
+        <field name="model">rfid.tag</field>
+        <field name="arch" type="xml">
+            <kanban string="Waiting Verification" class="o_kanban_mobile">
+                <field name="tag_id"/>
+                <field name="erp_summary"/>
+                <field name="location"/>
+                <field name="line_ids"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="o_kanban_card_header">
+                            <div class="o_kanban_card_header_title">
+                                <div class="o_primary">
+                                    <strong>Tag: </strong>
+                                    <field name="tag_id"/>
+                                </div>
+                                <div class="o_secondary">
+                                    <field name="erp_summary"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="o_kanban_card_content">
+                            <field name="line_ids" widget="many2many_tags"
+                                   options="{'color_field': 'id'}"
+                                   string="Lines"/>
+                        </div>
+                        <div class="o_kanban_card_manage_pane">
+                            <button name="action_validate_internal"
+                                    type="object"
+                                    string="✔ Validate"
+                                    class="btn-primary btn-sm"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_rfid_tag_kanban_waiting_out" model="ir.ui.view">
+        <field name="name">rfid.tag.kanban.waiting_out</field>
+        <field name="model">rfid.tag</field>
+        <field name="arch" type="xml">
+            <kanban string="Waiting Outbound Verification" class="o_kanban_mobile">
+                <field name="tag_id"/>
+                <field name="erp_summary"/>
+                <field name="location"/>
+                <field name="line_ids"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="o_kanban_card_header">
+                            <div class="o_kanban_card_header_title">
+                                <div class="o_primary">
+                                    <strong>Tag: </strong>
+                                    <field name="tag_id"/>
+                                </div>
+                                <div class="o_secondary">
+                                    <field name="erp_summary"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="o_kanban_card_content">
+                            <field name="line_ids" widget="many2many_tags"
+                                   options="{'color_field': 'id'}"
+                                   string="Lines"/>
+                        </div>
+                        <div class="o_kanban_card_manage_pane">
+                            <button name="action_validate_outbound"
+                                    type="object"
+                                    string="✔ Validate Outbound"
+                                    class="btn-primary btn-sm"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_rfid_tag_waiting_out" model="ir.actions.act_window">
+        <field name="name">Tags Waiting Outbound</field>
+        <field name="res_model">rfid.tag</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('location', '=', 'waiting_out')]</field>
+        <field name="context">{'default_location': 'waiting_out'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Tidak ada tag yang menunggu verifikasi keluar saat ini.
+            </p>
+            <p>
+                Tag akan muncul di sini setelah melewati gate <strong>Outbound</strong>.
+                Klik <strong>Validate Outbound</strong> untuk memindahkan ke Outbound
+                dan membuat Production Record secara otomatis.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_rfid_tag_list" model="ir.actions.act_window">
+        <field name="name">List Tags</field>
+        <field name="res_model">rfid.tag</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_rfid_tag_waiting" model="ir.actions.act_window">
+        <field name="name">Tags Waiting Verification</field>
+        <field name="res_model">rfid.tag</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('location', '=', 'waiting')]</field>
+        <field name="context">{'default_location': 'waiting'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Tidak ada tag yang menunggu verifikasi saat ini.
+            </p>
+            <p>
+                Tag akan muncul di sini setelah melewati gate <strong>Inbound</strong>.
+                Klik <strong>Validate</strong> untuk memindahkan ke Internal Warehouse.
+            </p>
+        </field>
+    </record>
+
+    <record id="view_write_tag_wizard_form" model="ir.ui.view">
+        <field name="name">write.tag.wizard.form</field>
+        <field name="model">write.tag.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Write Tag ke RFID">
+                <group string="Perangkat &amp; Tag">
+                    <field name="gate_device_id"
+                           options="{'no_create': True, 'no_edit': True}"/>
+                    <label for="rfid_tag_id"/>
+                    <div class="o_row">
+                        <field name="rfid_tag_id" options="{'no_create': True}"/>
+                        <button name="action_scan_once"
+                                type="object"
+                                string="Scan Once"
+                                class="btn-secondary"
+                                icon="fa-refresh"/>
+                    </div>
+                </group>
+
+                <group string="Mode Penulisan">
+                    <field name="write_mode" widget="radio"/>
+                </group>
+
+                <!-- ASCII Input -->
+                <group string="ASCII Sequential" invisible="write_mode != 'ascii'">
+                    <field name="ascii_value"
+                           placeholder="Contoh: RI1K-00001 (maks 12 karakter)"/>
+                    <field name="preview_value" readonly="1"/>
+                </group>
+
+                <!-- Hex Input -->
+                <group string="Native Hex" invisible="write_mode != 'hex'">
+                    <field name="hex_value"
+                           placeholder="Contoh: 5249314B00000001 (karakter genap)"/>
+                    <field name="preview_value" readonly="1"/>
+                </group>
+
+                <footer>
+                    <button name="action_write_tag" type="object"
+                            string="Write Tag" class="btn-primary"/>
+                    <button string="Batal" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_write_tag_wizard" model="ir.actions.act_window">
+        <field name="name">Write Tags</field>
+        <field name="res_model">write.tag.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_internal_tag_line_list" model="ir.ui.view">
+        <field name="name">rfid.tag.line.internal.list</field>
+        <field name="model">rfid.tag.line</field>
+        <field name="arch" type="xml">
+            <list string="Internal Warehouse - Material Lines"
+                  create="false"
+                  delete="false"
+                  decoration-info="tag_id.location == 'internal'">
+                <field name="tag_id" string="Tag ID" optional="show"/>
+                <field name="raw_material_id" string="ERP Code"/>
+                <field name="sup_part_no" string="SUP. Part No"/>
+                <field name="part_name" string="Part Name"/>
+                <field name="qty_snp_total" string="SNP Qty / Total Qty"/>
+                <field name="lot_no" string="Lot No"/>
+                <field name="supplier_name" string="Supplier"/>
+                <field name="delivery_date" string="Delivery Date"/>
+                <field name="po_number" string="PO Number"/>
+                <field name="code_qr" string="QR Code"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_internal_warehouse_lines" model="ir.actions.act_window">
+        <field name="name">Internal Warehouse - Material Lines</field>
+        <field name="res_model">rfid.tag.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_internal_tag_line_list"/>
+        <field name="domain">[('tag_id.location', '=', 'internal')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Tidak ada material di Internal Warehouse saat ini.
+            </p>
+            <p>
+                Material akan muncul di sini setelah tag divalidasi masuk ke
+                <strong>Internal Warehouse</strong>.
+            </p>
+        </field>
+    </record>
+
+</odoo>

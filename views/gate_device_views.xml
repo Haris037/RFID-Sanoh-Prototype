@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_rfid_device_form" model="ir.ui.view">
+        <field name="name">rfid.device.form</field>
+        <field name="model">rfid.device</field>
+        <field name="arch" type="xml">
+            <form string="Gate Device Configuration">
+                <header>
+                    <button name="action_activate" type="object"
+                            string="Activate" class="btn-success"
+                            invisible="is_active == True"/>
+                    <button name="action_deactivate" type="object"
+                            string="Deactivate" class="btn-danger"
+                            invisible="is_active == False"/>
+                    <button name="action_test_connection" type="object"
+                            string="Test Connection" class="btn-secondary"/>
+                    <button name="action_register_scanned_tags"
+                            string="Scan &amp; Daftarkan Tag Baru"
+                            type="object"
+                            class="oe_highlight"
+                            icon="fa-barcode"/>
+                    <field name="is_active" widget="boolean_toggle" readonly="1"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Device Info">
+                            <field name="name"/>
+                            <field name="ip_address"/>
+                            <field name="port"/>
+                        </group>
+                        <group string="Status">
+                            <field name="is_active" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_rfid_device_list" model="ir.ui.view">
+        <field name="name">rfid.device.list</field>
+        <field name="model">rfid.device</field>
+        <field name="arch" type="xml">
+            <list string="Gate Devices">
+                <field name="name"/>
+                <field name="ip_address"/>
+                <field name="port"/>
+                <field name="is_active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_rfid_device" model="ir.actions.act_window">
+        <field name="name">Gate Device Config</field>
+        <field name="res_model">rfid.device</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_gate_log_list" model="ir.ui.view">
+        <field name="name">gate.log.list</field>
+        <field name="model">gate.log</field>
+        <field name="arch" type="xml">
+            <list string="Gate Log" create="false" delete="false"
+                  decoration-warning="location_after == 'waiting'"
+                  decoration-success="location_after == 'internal'"
+                  decoration-muted="location_after == 'outbound'">
+                <field name="scan_time"/>
+                <field name="tag_id"/>
+                <field name="tag_erp_summary" string="ERP Parts"/>
+                <field name="gate_id"/>
+                <field name="location_before"/>
+                <field name="location_after"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_gate_log" model="ir.actions.act_window">
+        <field name="name">Gate Log</field>
+        <field name="res_model">gate.log</field>
+        <field name="view_mode">list</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_rfid_root"
+              name="RFID Tracking"
+              sequence="10"
+              web_icon="base.menu_stock"/>
+
+    <!-- =================== External Warehouse =================== -->
+    <menuitem id="menu_external_warehouse"
+              name="External Warehouse"
+              parent="menu_rfid_root"
+              sequence="10"/>
+
+    <menuitem id="menu_raw_material_ext"
+              name="Raw Material - External"
+              parent="menu_external_warehouse"
+              action="action_raw_material_external"
+              sequence="10"/>
+
+    <menuitem id="menu_rfid_tag_list"
+              name="List RFID Tags"
+              parent="menu_external_warehouse"
+              action="action_rfid_tag_list"
+              sequence="20"/>
+
+    <menuitem id="menu_write_tag_wizard"
+              name="Write Tag Wizard"
+              parent="menu_external_warehouse"
+              action="action_write_tag_wizard"
+              sequence="30"/>
+
+    <!-- ============= Waiting Verification (Inbound) ============= -->
+    <menuitem id="menu_waiting_verification"
+              name="⏳ Waiting Verification"
+              parent="menu_external_warehouse"
+              action="action_rfid_tag_waiting"
+              sequence="40"/>
+
+    <!-- =================== Internal Warehouse =================== -->
+    <menuitem id="menu_raw_material_int"
+              name="Internal Warehouse"
+              parent="menu_rfid_root"
+              action="action_raw_material_internal"
+              sequence="20"/>
+
+    <!-- Material Lines di Internal Warehouse -->
+    <menuitem id="menu_internal_warehouse_lines"
+              name="Raw Material List"
+              parent="menu_raw_material_int"
+              action="action_internal_warehouse_lines"
+              sequence="10"/>
+
+    <!-- ============= Waiting Outbound Verification ============= -->
+    <menuitem id="menu_waiting_out_verification"
+              name="Waiting Outbound"
+              parent="menu_raw_material_int"
+              action="action_rfid_tag_waiting_out"
+              sequence="45"/>
+
+    <!-- =================== RFID Operations =================== -->
+    <menuitem id="menu_rfid_operations"
+              name="RFID Operations"
+              parent="menu_rfid_root"
+              sequence="30"/>
+
+    <menuitem id="menu_master_tag"
+              name="Master Tag Dashboard"
+              parent="menu_rfid_operations"
+              action="action_master_tag"
+              sequence="10"/>
+
+    <menuitem id="menu_gate_device"
+              name="Gate Device Config"
+              parent="menu_rfid_operations"
+              action="action_rfid_device"
+              sequence="20"/>
+
+    <menuitem id="menu_gate_log"
+              name="Gate Logs"
+              parent="menu_rfid_operations"
+              action="action_gate_log"
+              sequence="30"/>
+
+    <!-- =================== Production =================== -->
+    <menuitem id="menu_production_parent"
+              name="Production"
+              parent="menu_rfid_root"
+              sequence="40"/>
+
+    <menuitem id="menu_production_record"
+              name="Production Record"
+              parent="menu_production_parent"
+              action="action_production_record"
+              sequence="10"/>
+</odoo>

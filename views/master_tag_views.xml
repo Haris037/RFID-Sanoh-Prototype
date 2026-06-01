@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_master_tag_list" model="ir.ui.view">
+        <field name="name">master.tag.list</field>
+        <field name="model">master.tag</field>
+        <field name="arch" type="xml">
+            <list string="Master Tag Dashboard" create="false" delete="false"
+                  decoration-warning="location in ('waiting', 'waiting_out')"
+                  decoration-info="location == 'inbound'"
+                  decoration-success="location == 'internal'"
+                  decoration-muted="location == 'outbound'">
+                <field name="tag_id"/>
+                <field name="erp_summary" string="ERP Parts"/>
+                <field name="line_count" string="# Lines"/>
+                <field name="location"/>
+                <field name="status"
+                       decoration-muted="status == 'kosong'"
+                       decoration-info="status == 'reuse'"
+                       decoration-success="status == 'inuse'"/>
+                <field name="timestamp_inbound"/>
+                <field name="timestamp_outbound"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_master_tag" model="ir.actions.act_window">
+        <field name="name">Master Tag Dashboard</field>
+        <field name="res_model">master.tag</field>
+        <field name="view_mode">list</field>
+    </record>
+
+</odoo>
